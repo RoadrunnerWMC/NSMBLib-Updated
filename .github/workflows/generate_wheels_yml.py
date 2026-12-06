@@ -157,11 +157,16 @@ def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
     def only_on(platform_2, text):
         return only_if(platform == platform_2)
 
+    if platform == 'windows' and arch == 'arm64':
+        runs_on = 'windows-11-arm'
+    else:
+        runs_on = f'{platform}-latest'
+
     return f"""
   test-{platform}-{arch}-{pyver_str_none}:
 
     needs: [build-{platform}-{arch}-abi3, sdist]
-    runs-on: {platform}-latest
+    runs-on: {runs_on}
     {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
@@ -232,6 +237,8 @@ for platform in PLATFORMS:
         yml.append(make_build_job(platform, arch, build_version))
 
         for pyver in CPYTHON_TEST_VERSIONS:
+            if platform == 'windows' and arch == 'arm64' and pyver < CPYTHON_BUILD_VERSION_WIN_ARM:
+                continue
             yml.append(make_test_job(platform, arch, pyver))
 
 
