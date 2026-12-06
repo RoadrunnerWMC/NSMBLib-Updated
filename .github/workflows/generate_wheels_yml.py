@@ -19,7 +19,6 @@ CPYTHON_BUILD_VERSION_WIN_ARM = (3,11)
 WINDOWS_ARM_RUNNER = 'windows-11-arm'
 UBUNTU_ARM_RUNNER = 'ubuntu-26.04-arm'
 MACOS_X86_RUNNER = 'macos-26-intel'
-MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux_2_28_x86_64'
 
 
 def strings_for(platform: str, pyver: tuple) -> (str, str, str):
@@ -33,14 +32,8 @@ def strings_for(platform: str, pyver: tuple) -> (str, str, str):
     pyver_str_none = ''.join(str(x) for x in pyver)
 
     if platform == 'ubuntu':
-        # Use the Python installations provided by the manylinux container.
-        # <3.8 have to be in the form "cpXY-cpXYm"; >=3.8 have to be in the form "cpXY-cpXY"
-        if pyver >= (3,8):
-            py_cmd = f'/opt/python/cp{pyver_str_none}-cp{pyver_str_none}/bin/python'
-        elif pyver >= CPYTHON_BUILD_VERSION:
-            py_cmd = f'/opt/python/cp{pyver_str_none}-cp{pyver_str_none}m/bin/python'
-        else:
-            py_cmd = 'python'
+        # Use the Python installations provided by the manylinux container
+        py_cmd = f'/opt/python/cp{pyver_str_none}-cp{pyver_str_none}/bin/python'
     else:
         py_cmd = 'python'
 
@@ -60,6 +53,14 @@ def runner_for(platform: str, arch: str) -> str:
         return MACOS_X86_RUNNER
     else:
         return f'{platform}-latest'
+
+
+def container_for(arch: str) -> str:
+    """
+    Return the name of the appropriate manylinux container for this arch
+    """
+    arch = {'x86': 'i686', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
+    return f'quay.io/pypa/manylinux_2_28_{arch}'
 
 
 def make_sdist_job(pyver: tuple) -> str:
@@ -116,7 +117,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
   build-{platform}-{arch}-abi3:
 
     runs-on: {runner_for(platform, arch)}
-    {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
+    {only_on('ubuntu', f'container: {container_for(arch)}')}
 
     steps:
     - uses: actions/checkout@v7
@@ -175,7 +176,7 @@ def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
 
     needs: [build-{platform}-{arch}-abi3, sdist]
     runs-on: {runner_for(platform, arch)}
-    {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
+    {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {container_for(arch)}')}
 
     steps:
     - uses: actions/checkout@v7
