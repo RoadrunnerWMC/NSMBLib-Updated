@@ -562,13 +562,13 @@ jobs:
         cd tests
         python -m pytest
   build-windows-arm64-abi3:
-    runs-on: windows-latest
+    runs-on: windows-latest-arm
     steps:
     - uses: actions/checkout@v7
-    - name: Set up Python 3.13
+    - name: Set up Python 3.11
       uses: actions/setup-python@v7
       with:
-        python-version: "3.13"
+        python-version: "3.11"
         architecture: arm64
     - name: Install dependencies
       run: |

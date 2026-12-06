@@ -15,7 +15,7 @@ PLATFORMS = ['windows', 'macos', 'ubuntu']
 ARCHITECTURES = ['x86', 'x64', 'arm64']
 CPYTHON_TEST_VERSIONS = [(3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_BUILD_VERSION = (3,10)
-CPYTHON_BUILD_VERSION_WIN_ARM = (3,13)
+CPYTHON_BUILD_VERSION_WIN_ARM = (3,11)
 MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux_2_28_x86_64'
 
 
@@ -97,7 +97,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     return f"""
   build-{platform}-{arch}-abi3:
 
-    runs-on: {platform}-latest
+    runs-on: {platform}-latest{only_on('windows', '-arm', arch == 'arm64')}
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
