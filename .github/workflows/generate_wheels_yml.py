@@ -12,11 +12,8 @@
 # extension modules.
 
 PLATFORMS = ['windows', 'macos', 'ubuntu']
-CPYTHON_2_TEST_VERSIONS = [(2,7)]
-CPYTHON_3_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
-CPYTHON_TEST_VERSIONS = CPYTHON_2_TEST_VERSIONS + CPYTHON_3_TEST_VERSIONS
-CPYTHON_2_BUILD_VERSION = CPYTHON_2_TEST_VERSIONS[0]
-CPYTHON_3_BUILD_VERSION = (3,10)
+CPYTHON_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
+CPYTHON_BUILD_VERSION = (3,10)
 MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux2014_x86_64'
 
 
@@ -35,7 +32,7 @@ def strings_for(platform: str, pyver: tuple) -> (str, str, str):
         # <3.8 have to be in the form "cpXY-cpXYm"; >=3.8 have to be in the form "cpXY-cpXY"
         if pyver >= (3,8):
             py_cmd = f'/opt/python/cp{pyver_str_none}-cp{pyver_str_none}/bin/python'
-        elif pyver >= CPYTHON_3_BUILD_VERSION:
+        elif pyver >= CPYTHON_BUILD_VERSION:
             py_cmd = f'/opt/python/cp{pyver_str_none}-cp{pyver_str_none}m/bin/python'
         else:
             py_cmd = 'python'
@@ -215,11 +212,11 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
 
     needs: [build-{platform}-{arch}-{package_type}, sdist]
     runs-on: {platform}-latest
-    {only_if(platform == 'ubuntu' and pyver >= CPYTHON_3_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
+    {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
     - uses: actions/checkout@v7
-    {only_if((platform == 'ubuntu' and pyver < CPYTHON_3_BUILD_VERSION) or platform != 'ubuntu', f'''
+    {only_if((platform == 'ubuntu' and pyver < CPYTHON_BUILD_VERSION) or platform != 'ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
       uses: actions/setup-python@v7
       with:
@@ -270,25 +267,12 @@ jobs:
 
 # Make one build per platform (abi3),
 # and perform one test per platform / Python version combo
-yml.append(make_sdist_job(CPYTHON_3_BUILD_VERSION))
+yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
 for arch in [32, 64]:
     for platform in PLATFORMS:
-
-        if arch == 32 and platform != 'windows':
-            # GHA actions/setup-python only provides 32-bit Python builds for Windows
-            continue
-
-        if platform != 'windows':
-            # Microsoft Visual C++ Compiler for Python 2.7 can no longer
-            # be legally used in CI contexts
-            yml.append(make_build_job(platform, arch, CPYTHON_2_BUILD_VERSION))
-
-        yml.append(make_build_job(platform, arch, CPYTHON_3_BUILD_VERSION))
+        yml.append(make_build_job(platform, arch, CPYTHON_BUILD_VERSION))
 
         for pyver in CPYTHON_TEST_VERSIONS:
-            if platform == 'windows' and pyver == (2,7):
-                # MS VC++ Compiler for Py2.7 again (see above)
-                continue
             yml.append(make_test_job(platform, arch, pyver))
 
 
