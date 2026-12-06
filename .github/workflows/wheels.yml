@@ -1324,7 +1324,7 @@ jobs:
         python -m pytest
   build-ubuntu-x86-abi3:
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Install dependencies
@@ -1355,7 +1355,7 @@ jobs:
   test-ubuntu-x86-310:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact
@@ -1391,7 +1391,7 @@ jobs:
   test-ubuntu-x86-311:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact
@@ -1427,7 +1427,7 @@ jobs:
   test-ubuntu-x86-312:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact
@@ -1463,7 +1463,7 @@ jobs:
   test-ubuntu-x86-313:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact
@@ -1499,7 +1499,7 @@ jobs:
   test-ubuntu-x86-314:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact
@@ -1535,7 +1535,7 @@ jobs:
   test-ubuntu-x86-315:
     needs: [build-ubuntu-x86-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux_2_28_i686
+    container: quay.io/pypa/manylinux_2_28_x86_64
     steps:
     - uses: actions/checkout@v7
     - name: Download build artifact

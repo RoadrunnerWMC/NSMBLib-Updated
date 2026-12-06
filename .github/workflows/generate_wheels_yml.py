@@ -59,7 +59,8 @@ def container_for(arch: str) -> str:
     """
     Return the name of the appropriate manylinux container for this arch
     """
-    arch = {'x86': 'i686', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
+    # arch = {'x86': 'i686', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
+    arch = {'x86': 'x86_64', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
     return f'quay.io/pypa/manylinux_2_28_{arch}'
 
 
