@@ -224,7 +224,7 @@ for platform in PLATFORMS:
         else:
             build_version = CPYTHON_BUILD_VERSION
 
-        yml.append(make_build_job(platform, arch, CPYTHON_BUILD_VERSION))
+        yml.append(make_build_job(platform, arch, build_version))
 
         for pyver in CPYTHON_TEST_VERSIONS:
             yml.append(make_test_job(platform, arch, pyver))
