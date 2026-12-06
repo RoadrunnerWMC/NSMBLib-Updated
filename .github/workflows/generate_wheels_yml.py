@@ -56,7 +56,7 @@ def runner_for(platform: str, arch: str) -> str:
         return WINDOWS_ARM_RUNNER
     elif platform == 'ubuntu' and arch == 'arm64':
         return UBUNTU_ARM_RUNNER
-    elif platform == 'macos' and arch == 'x86_64':
+    elif platform == 'macos' and arch == 'x64':
         return MACOS_X86_RUNNER
     else:
         return f'{platform}-latest'

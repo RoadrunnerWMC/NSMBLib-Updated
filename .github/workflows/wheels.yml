@@ -789,7 +789,7 @@ jobs:
         cd tests
         python -m pytest
   build-macos-x64-abi3:
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.10
@@ -817,7 +817,7 @@ jobs:
         path: dist
   test-macos-x64-310:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.10
@@ -857,7 +857,7 @@ jobs:
         python -m pytest
   test-macos-x64-311:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.11
@@ -897,7 +897,7 @@ jobs:
         python -m pytest
   test-macos-x64-312:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.12
@@ -937,7 +937,7 @@ jobs:
         python -m pytest
   test-macos-x64-313:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.13
@@ -977,7 +977,7 @@ jobs:
         python -m pytest
   test-macos-x64-314:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.14
@@ -1017,7 +1017,7 @@ jobs:
         python -m pytest
   test-macos-x64-315:
     needs: [build-macos-x64-abi3, sdist]
-    runs-on: macos-latest
+    runs-on: macos-26-intel
     steps:
     - uses: actions/checkout@v7
     - name: Set up Python 3.15
