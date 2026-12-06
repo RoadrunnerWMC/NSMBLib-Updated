@@ -3,13 +3,16 @@ import sys
 
 from setuptools import setup, Extension
 
-extra_compile_args = ['-DPy_LIMITED_API=0x03020000', '-Wall', '-Wpointer-arith']
+extra_compile_args = ['-DPy_LIMITED_API=0x03020000', '-Wall']
 
-# Workaround for what looks like a weird Python bug?
 if os.name != 'nt':
-    extra_compile_args.append('-Wno-implicit-function-declaration')
-    extra_compile_args.append('-Wextra')
-    extra_compile_args.append('-Wconversion')
+    extra_compile_args.extend([
+        '-Wextra',
+        '-Wconversion',
+        '-Wpointer-arith',
+        # Workaround for what looks like a weird Python bug?
+        '-Wno-implicit-function-declaration',
+    ])
 
 setup(
   name='nsmblib',
