@@ -16,6 +16,9 @@ ARCHITECTURES = ['x86', 'x64', 'arm64']
 CPYTHON_TEST_VERSIONS = [(3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_BUILD_VERSION = (3,10)
 CPYTHON_BUILD_VERSION_WIN_ARM = (3,11)
+WINDOWS_ARM_RUNNER = 'windows-11-arm'
+UBUNTU_ARM_RUNNER = 'ubuntu-26.04-arm'
+MACOS_X86_RUNNER = 'macos-26-intel'
 MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux_2_28_x86_64'
 
 
@@ -42,6 +45,21 @@ def strings_for(platform: str, pyver: tuple) -> (str, str, str):
         py_cmd = 'python'
 
     return pyver_str_dot, pyver_str_none, py_cmd
+
+
+def runner_for(platform: str, arch: str) -> str:
+    """
+    Return the name of the appropriate GitHub Actions runner image for
+    this platform/arch combination
+    """
+    if platform == 'windows' and arch == 'arm64':
+        return WINDOWS_ARM_RUNNER
+    elif platform == 'ubuntu' and arch == 'arm64':
+        return UBUNTU_ARM_RUNNER
+    elif platform == 'macos' and arch == 'x86_64':
+        return MACOS_X86_RUNNER
+    else:
+        return f'{platform}-latest'
 
 
 def make_sdist_job(pyver: tuple) -> str:
@@ -94,15 +112,10 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
 
     interpreter_tags = ' '.join(f'cp{a}{b}' for a, b in CPYTHON_TEST_VERSIONS)
 
-    if platform == 'windows' and arch == 'arm64':
-        runs_on = 'windows-11-arm'
-    else:
-        runs_on = f'{platform}-latest'
-
     return f"""
   build-{platform}-{arch}-abi3:
 
-    runs-on: {runs_on}
+    runs-on: {runner_for(platform, arch)}
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
@@ -157,16 +170,11 @@ def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
     def only_on(platform_2, text):
         return only_if(platform == platform_2)
 
-    if platform == 'windows' and arch == 'arm64':
-        runs_on = 'windows-11-arm'
-    else:
-        runs_on = f'{platform}-latest'
-
     return f"""
   test-{platform}-{arch}-{pyver_str_none}:
 
     needs: [build-{platform}-{arch}-abi3, sdist]
-    runs-on: {runs_on}
+    runs-on: {runner_for(platform, arch)}
     {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
@@ -225,10 +233,12 @@ jobs:
 yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
 for platform in PLATFORMS:
     for arch in ARCHITECTURES:
-        # Exclude certain combinations that GitHub doesn't provide
-        if platform == 'macos' and arch != 'arm64':
+        # No 32-bit x86 macOS runners
+        if platform == 'macos' and arch == 'x86':
             continue
 
+        # GitHub doesn't provide Python 3.10 arm64 Windows builds, so we
+        # need 3.11 here
         if platform == 'windows' and arch == 'arm64':
             build_version = CPYTHON_BUILD_VERSION_WIN_ARM
         else:
@@ -237,8 +247,10 @@ for platform in PLATFORMS:
         yml.append(make_build_job(platform, arch, build_version))
 
         for pyver in CPYTHON_TEST_VERSIONS:
+            # Same 3.10 Windows arm64 caveat as above
             if platform == 'windows' and arch == 'arm64' and pyver < CPYTHON_BUILD_VERSION_WIN_ARM:
                 continue
+
             yml.append(make_test_job(platform, arch, pyver))
 
 
