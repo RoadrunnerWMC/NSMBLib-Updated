@@ -211,12 +211,17 @@ def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
       shell: bash
       run: |
         {py_cmd} -m pip install *.whl
+        unzip *.whl
+        echo "XXX"
+        otool -L nsmblib.abi3.so
+        echo "YYY"
     - name: Test wheel with pytest
       run: |
         cd tests
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" {py_cmd} -c "print('Python started successfully')"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan {py_cmd} -c "import nsmblib"
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" {py_cmd} -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" {py_cmd} -m pytest -vv
     - name: Uninstall wheel
