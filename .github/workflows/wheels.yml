@@ -10,10 +10,10 @@ jobs:
     runs-on: ubuntu-latest
     steps:
     - uses: actions/checkout@v7
-    - name: Set up Python 3.6
+    - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
-        python-version: "3.6"
+        python-version: "3.10"
     - name: Install dependencies
       run: |
         python -m pip install --upgrade pip
@@ -31,10 +31,10 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v7
-    - name: Set up Python 3.6
+    - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
-        python-version: "3.6"
+        python-version: "3.10"
         architecture: x86
     - name: Install dependencies
       run: |
@@ -498,10 +498,10 @@ jobs:
     runs-on: windows-latest
     steps:
     - uses: actions/checkout@v7
-    - name: Set up Python 3.6
+    - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
-        python-version: "3.6"
+        python-version: "3.10"
         architecture: x64
     - name: Install dependencies
       run: |
@@ -987,10 +987,10 @@ jobs:
     runs-on: macos-latest
     steps:
     - uses: actions/checkout@v7
-    - name: Set up Python 3.6
+    - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
-        python-version: "3.6"
+        python-version: "3.10"
         architecture: x64
     - name: Install dependencies
       run: |
@@ -1518,16 +1518,16 @@ jobs:
     - uses: actions/checkout@v7
     - name: Install dependencies
       run: |
-        /opt/python/cp36-cp36m/bin/python -m pip install --upgrade pip
-        /opt/python/cp36-cp36m/bin/python -m pip install --upgrade setuptools wheel packaging auditwheel
+        /opt/python/cp310-cp310/bin/python -m pip install --upgrade pip
+        /opt/python/cp310-cp310/bin/python -m pip install --upgrade setuptools wheel packaging auditwheel
     - name: Build
       shell: bash
       run: |
-        /opt/python/cp36-cp36m/bin/python setup.py bdist_wheel
+        /opt/python/cp310-cp310/bin/python setup.py bdist_wheel
     - name: Run auditwheel
       run: |
         mkdir dist/wheelhouse
-        /opt/python/cp36-cp36m/bin/python -m auditwheel repair -w dist/wheelhouse/ dist/*.whl
+        /opt/python/cp310-cp310/bin/python -m auditwheel repair -w dist/wheelhouse/ dist/*.whl
         rm dist/*.whl
         mv dist/wheelhouse/* dist/
         rm -rf dist/wheelhouse
@@ -1535,7 +1535,7 @@ jobs:
       shell: bash
       run: |
         cd dist
-        /opt/python/cp36-cp36m/bin/python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
+        /opt/python/cp310-cp310/bin/python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
     - name: Upload artifacts
       uses: actions/upload-artifact@v7
       with:
@@ -1624,9 +1624,13 @@ jobs:
   test-ubuntu-64-36:
     needs: [build-ubuntu-64-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux2014_x86_64
     steps:
     - uses: actions/checkout@v7
+    - name: Set up Python 3.6
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.6"
+        architecture: x64
     - name: Download build artifact
       uses: actions/download-artifact@v8
       with:
@@ -1637,32 +1641,36 @@ jobs:
         name: sdist
     - name: Install dependencies
       run: |
-        /opt/python/cp36-cp36m/bin/python -m pip install --upgrade pip
-        /opt/python/cp36-cp36m/bin/python -m pip install pytest
+        python -m pip install --upgrade pip
+        python -m pip install pytest
     - name: Install wheel
       shell: bash
       run: |
-        /opt/python/cp36-cp36m/bin/python -m pip install *.whl
+        python -m pip install *.whl
     - name: Test wheel with pytest
       run: |
         cd tests
-        /opt/python/cp36-cp36m/bin/python -m pytest
+        python -m pytest
     - name: Uninstall wheel
       shell: bash
-      run: /opt/python/cp36-cp36m/bin/python -m pip uninstall -y nsmblib
+      run: python -m pip uninstall -y nsmblib
     - name: Install sdist
       shell: bash
-      run: /opt/python/cp36-cp36m/bin/python -m pip install *.tar.gz
+      run: python -m pip install *.tar.gz
     - name: Test sdist with pytest
       run: |
         cd tests
-        /opt/python/cp36-cp36m/bin/python -m pytest
+        python -m pytest
   test-ubuntu-64-37:
     needs: [build-ubuntu-64-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux2014_x86_64
     steps:
     - uses: actions/checkout@v7
+    - name: Set up Python 3.7
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.7"
+        architecture: x64
     - name: Download build artifact
       uses: actions/download-artifact@v8
       with:
@@ -1673,32 +1681,36 @@ jobs:
         name: sdist
     - name: Install dependencies
       run: |
-        /opt/python/cp37-cp37m/bin/python -m pip install --upgrade pip
-        /opt/python/cp37-cp37m/bin/python -m pip install pytest
+        python -m pip install --upgrade pip
+        python -m pip install pytest
     - name: Install wheel
       shell: bash
       run: |
-        /opt/python/cp37-cp37m/bin/python -m pip install *.whl
+        python -m pip install *.whl
     - name: Test wheel with pytest
       run: |
         cd tests
-        /opt/python/cp37-cp37m/bin/python -m pytest
+        python -m pytest
     - name: Uninstall wheel
       shell: bash
-      run: /opt/python/cp37-cp37m/bin/python -m pip uninstall -y nsmblib
+      run: python -m pip uninstall -y nsmblib
     - name: Install sdist
       shell: bash
-      run: /opt/python/cp37-cp37m/bin/python -m pip install *.tar.gz
+      run: python -m pip install *.tar.gz
     - name: Test sdist with pytest
       run: |
         cd tests
-        /opt/python/cp37-cp37m/bin/python -m pytest
+        python -m pytest
   test-ubuntu-64-38:
     needs: [build-ubuntu-64-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux2014_x86_64
     steps:
     - uses: actions/checkout@v7
+    - name: Set up Python 3.8
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.8"
+        architecture: x64
     - name: Download build artifact
       uses: actions/download-artifact@v8
       with:
@@ -1732,9 +1744,13 @@ jobs:
   test-ubuntu-64-39:
     needs: [build-ubuntu-64-abi3, sdist]
     runs-on: ubuntu-latest
-    container: quay.io/pypa/manylinux2014_x86_64
     steps:
     - uses: actions/checkout@v7
+    - name: Set up Python 3.9
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.9"
+        architecture: x64
     - name: Download build artifact
       uses: actions/download-artifact@v8
       with:
