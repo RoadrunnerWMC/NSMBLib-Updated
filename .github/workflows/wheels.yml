@@ -9,9 +9,9 @@ jobs:
   sdist:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
     - name: Install dependencies
@@ -23,16 +23,16 @@ jobs:
       run: |
         python setup.py sdist
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: sdist
         path: dist
   build-windows-32-abi3:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x86
@@ -48,9 +48,9 @@ jobs:
       shell: bash
       run: |
         cd dist
-        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310
+        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-windows-32-abi3
         path: dist
@@ -58,18 +58,18 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.5
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.5"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -98,18 +98,18 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -138,18 +138,18 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.7"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -178,18 +178,18 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.8
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.8"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -218,18 +218,18 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.9
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.9"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -258,18 +258,218 @@ jobs:
     needs: [build-windows-32-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.10
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.10"
         architecture: x86
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-32-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-32-311:
+    needs: [build-windows-32-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.11"
+        architecture: x86
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-32-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-32-312:
+    needs: [build-windows-32-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+        architecture: x86
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-32-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-32-313:
+    needs: [build-windows-32-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        architecture: x86
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-32-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-32-314:
+    needs: [build-windows-32-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.14
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
+        architecture: x86
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-32-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-32-315:
+    needs: [build-windows-32-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.15
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.15"
+        architecture: x86
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-32-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -297,9 +497,9 @@ jobs:
   build-windows-64-abi3:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x64
@@ -315,9 +515,9 @@ jobs:
       shell: bash
       run: |
         cd dist
-        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310
+        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-windows-64-abi3
         path: dist
@@ -325,18 +525,18 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.5
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.5"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -365,18 +565,18 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -405,18 +605,18 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.7"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -445,18 +645,18 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.8
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.8"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -485,18 +685,18 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.9
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.9"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -525,18 +725,218 @@ jobs:
     needs: [build-windows-64-abi3, sdist]
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.10
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.10"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-windows-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-64-311:
+    needs: [build-windows-64-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.11"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-64-312:
+    needs: [build-windows-64-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-64-313:
+    needs: [build-windows-64-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-64-314:
+    needs: [build-windows-64-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.14
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-windows-64-315:
+    needs: [build-windows-64-abi3, sdist]
+    runs-on: windows-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.15
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.15"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-windows-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -564,10 +964,10 @@ jobs:
   build-macos-64-27:
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - uses: ilammy/msvc-dev-cmd@v1
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: 2.7
         architecture: x64
@@ -579,16 +979,16 @@ jobs:
       run: |
         python setup.py bdist_wheel
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-macos-64-27
         path: dist
   build-macos-64-abi3:
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x64
@@ -604,9 +1004,9 @@ jobs:
       shell: bash
       run: |
         cd dist
-        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310
+        python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-macos-64-abi3
         path: dist
@@ -614,18 +1014,18 @@ jobs:
     needs: [build-macos-64-27, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "2.7"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-27
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -654,18 +1054,18 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.5
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.5"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -694,18 +1094,18 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.6
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.6"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -734,18 +1134,18 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.7"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -774,18 +1174,18 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.8
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.8"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -814,18 +1214,18 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.9
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.9"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -854,18 +1254,218 @@ jobs:
     needs: [build-macos-64-abi3, sdist]
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.10
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.10"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-macos-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-macos-64-311:
+    needs: [build-macos-64-abi3, sdist]
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.11
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.11"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-macos-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-macos-64-312:
+    needs: [build-macos-64-abi3, sdist]
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.12
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.12"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-macos-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-macos-64-313:
+    needs: [build-macos-64-abi3, sdist]
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.13
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.13"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-macos-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-macos-64-314:
+    needs: [build-macos-64-abi3, sdist]
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.14
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.14"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-macos-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        python -m pip install --upgrade pip
+        python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        python -m pytest
+  test-macos-64-315:
+    needs: [build-macos-64-abi3, sdist]
+    runs-on: macos-latest
+    steps:
+    - uses: actions/checkout@v7
+    - name: Set up Python 3.15
+      uses: actions/setup-python@v7
+      with:
+        python-version: "3.15"
+        architecture: x64
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-macos-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -893,9 +1493,9 @@ jobs:
   build-ubuntu-64-27:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: 2.7
         architecture: x64
@@ -907,7 +1507,7 @@ jobs:
       run: |
         python setup.py bdist_wheel
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-ubuntu-64-27
         path: dist
@@ -915,7 +1515,7 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Install dependencies
       run: |
         /opt/python/cp36-cp36m/bin/python -m pip install --upgrade pip
@@ -935,9 +1535,9 @@ jobs:
       shell: bash
       run: |
         cd dist
-        /opt/python/cp36-cp36m/bin/python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310
+        /opt/python/cp36-cp36m/bin/python ../.github/workflows/rename_wheel.py *.whl - cp35 cp36 cp37 cp38 cp39 cp310 cp311 cp312 cp313 cp314 cp315
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-ubuntu-64-abi3
         path: dist
@@ -945,18 +1545,18 @@ jobs:
     needs: [build-ubuntu-64-27, sdist]
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "2.7"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-27
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -985,18 +1585,18 @@ jobs:
     needs: [build-ubuntu-64-abi3, sdist]
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 3.5
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "3.5"
         architecture: x64
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1026,13 +1626,13 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1062,13 +1662,13 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1098,13 +1698,13 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1134,13 +1734,13 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1170,13 +1770,13 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-ubuntu-64-abi3
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
@@ -1201,3 +1801,183 @@ jobs:
       run: |
         cd tests
         /opt/python/cp310-cp310/bin/python -m pytest
+  test-ubuntu-64-311:
+    needs: [build-ubuntu-64-abi3, sdist]
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux2014_x86_64
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-ubuntu-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        /opt/python/cp311-cp311/bin/python -m pip install --upgrade pip
+        /opt/python/cp311-cp311/bin/python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        /opt/python/cp311-cp311/bin/python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        /opt/python/cp311-cp311/bin/python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: /opt/python/cp311-cp311/bin/python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: /opt/python/cp311-cp311/bin/python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        /opt/python/cp311-cp311/bin/python -m pytest
+  test-ubuntu-64-312:
+    needs: [build-ubuntu-64-abi3, sdist]
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux2014_x86_64
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-ubuntu-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        /opt/python/cp312-cp312/bin/python -m pip install --upgrade pip
+        /opt/python/cp312-cp312/bin/python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        /opt/python/cp312-cp312/bin/python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        /opt/python/cp312-cp312/bin/python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: /opt/python/cp312-cp312/bin/python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: /opt/python/cp312-cp312/bin/python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        /opt/python/cp312-cp312/bin/python -m pytest
+  test-ubuntu-64-313:
+    needs: [build-ubuntu-64-abi3, sdist]
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux2014_x86_64
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-ubuntu-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        /opt/python/cp313-cp313/bin/python -m pip install --upgrade pip
+        /opt/python/cp313-cp313/bin/python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        /opt/python/cp313-cp313/bin/python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        /opt/python/cp313-cp313/bin/python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: /opt/python/cp313-cp313/bin/python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: /opt/python/cp313-cp313/bin/python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        /opt/python/cp313-cp313/bin/python -m pytest
+  test-ubuntu-64-314:
+    needs: [build-ubuntu-64-abi3, sdist]
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux2014_x86_64
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-ubuntu-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        /opt/python/cp314-cp314/bin/python -m pip install --upgrade pip
+        /opt/python/cp314-cp314/bin/python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        /opt/python/cp314-cp314/bin/python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        /opt/python/cp314-cp314/bin/python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: /opt/python/cp314-cp314/bin/python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: /opt/python/cp314-cp314/bin/python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        /opt/python/cp314-cp314/bin/python -m pytest
+  test-ubuntu-64-315:
+    needs: [build-ubuntu-64-abi3, sdist]
+    runs-on: ubuntu-latest
+    container: quay.io/pypa/manylinux2014_x86_64
+    steps:
+    - uses: actions/checkout@v7
+    - name: Download build artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: build-ubuntu-64-abi3
+    - name: Download sdist artifact
+      uses: actions/download-artifact@v8
+      with:
+        name: sdist
+    - name: Install dependencies
+      run: |
+        /opt/python/cp315-cp315/bin/python -m pip install --upgrade pip
+        /opt/python/cp315-cp315/bin/python -m pip install pytest
+    - name: Install wheel
+      shell: bash
+      run: |
+        /opt/python/cp315-cp315/bin/python -m pip install *.whl
+    - name: Test wheel with pytest
+      run: |
+        cd tests
+        /opt/python/cp315-cp315/bin/python -m pytest
+    - name: Uninstall wheel
+      shell: bash
+      run: /opt/python/cp315-cp315/bin/python -m pip uninstall -y nsmblib
+    - name: Install sdist
+      shell: bash
+      run: /opt/python/cp315-cp315/bin/python -m pip install *.tar.gz
+    - name: Test sdist with pytest
+      run: |
+        cd tests
+        /opt/python/cp315-cp315/bin/python -m pytest

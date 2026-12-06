@@ -13,7 +13,7 @@
 
 PLATFORMS = ['windows', 'macos', 'ubuntu']
 CPYTHON_2_TEST_VERSIONS = [(2,7)]
-CPYTHON_3_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10)]
+CPYTHON_3_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_TEST_VERSIONS = CPYTHON_2_TEST_VERSIONS + CPYTHON_3_TEST_VERSIONS
 CPYTHON_2_BUILD_VERSION = CPYTHON_2_TEST_VERSIONS[0]
 CPYTHON_3_BUILD_VERSION = (3,6)
@@ -60,9 +60,9 @@ def make_sdist_job(pyver: tuple) -> str:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python {pyver_str_dot}
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "{pyver_str_dot}"
     - name: Install dependencies
@@ -74,7 +74,7 @@ def make_sdist_job(pyver: tuple) -> str:
       run: |
         {py_cmd} setup.py sdist
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: sdist
         path: dist
@@ -98,9 +98,9 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
   build-ubuntu-{arch}-27:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: 2.7
         architecture: {'x64' if arch == 64 else 'x86'}
@@ -112,7 +112,7 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
       run: |
         {py_cmd} setup.py bdist_wheel
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-ubuntu-{arch}-27
         path: dist
@@ -123,10 +123,10 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
   build-{platform}-{arch}-27:
     runs-on: {platform}-latest
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     - uses: ilammy/msvc-dev-cmd@v1
     - name: Set up Python 2.7
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: 2.7
         architecture: {'x64' if arch == 64 else 'x86'}
@@ -138,7 +138,7 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
       run: |
         {py_cmd} setup.py bdist_wheel
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-{platform}-{arch}-27
         path: dist
@@ -154,10 +154,10 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     {only_on_not('ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "{pyver_str_dot}"
         architecture: {'x64' if arch == 64 else 'x86'}
@@ -185,7 +185,7 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
         cd dist
         {py_cmd} ../.github/workflows/rename_wheel.py *.whl - {interpreter_tags}
     - name: Upload artifacts
-      uses: actions/upload-artifact@v1
+      uses: actions/upload-artifact@v7
       with:
         name: build-{platform}-{arch}-abi3
         path: dist
@@ -218,20 +218,20 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
     {only_if(platform == 'ubuntu' and pyver >= CPYTHON_3_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v2
+    - uses: actions/checkout@v7
     {only_if((platform == 'ubuntu' and pyver < CPYTHON_3_BUILD_VERSION) or platform != 'ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
-      uses: actions/setup-python@v2
+      uses: actions/setup-python@v7
       with:
         python-version: "{pyver_str_dot}"
         architecture: {'x64' if arch == 64 else 'x86'}
     ''')}
     - name: Download build artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: build-{platform}-{arch}-{package_type}
     - name: Download sdist artifact
-      uses: actions/download-artifact@v2
+      uses: actions/download-artifact@v8
       with:
         name: sdist
     - name: Install dependencies
