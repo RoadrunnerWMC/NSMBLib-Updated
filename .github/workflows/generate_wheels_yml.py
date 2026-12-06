@@ -59,9 +59,16 @@ def container_for(arch: str) -> str:
     """
     Return the name of the appropriate manylinux container for this arch
     """
-    # arch = {'x86': 'i686', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
-    arch = {'x86': 'x86_64', 'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
-    return f'quay.io/pypa/manylinux_2_28_{arch}'
+    # There's also an "i686" container, but GitHub Actions can't use it
+    # (running Node.js for the built-in actions fails) :(
+    if arch == 'x86':
+        # Can't raise an exception here, since the way this is used --
+        # with only_on() -- requires it to return *something* on 32-bit
+        # non-Ubuntu platforms, which will be discarded
+        return 'NONE'
+    else:
+        arch = {'x64': 'x86_64', 'arm64': 'aarch64'}[arch]
+        return f'quay.io/pypa/manylinux_2_28_{arch}'
 
 
 def make_sdist_job(pyver: tuple) -> str:
@@ -235,8 +242,8 @@ jobs:
 yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
 for platform in PLATFORMS:
     for arch in ARCHITECTURES:
-        # No 32-bit x86 macOS runners
-        if platform == 'macos' and arch == 'x86':
+        # No 32-bit x86 Ubuntu or macOS runners
+        if platform in {'ubuntu', 'macos'} and arch == 'x86':
             continue
 
         # GitHub doesn't provide Python 3.10 arm64 Windows builds, so we
