@@ -3,7 +3,7 @@ import sys
 
 from setuptools import setup, Extension
 
-extra_compile_args = ['-DPy_LIMITED_API=0x03020000']
+extra_compile_args = ['-DPy_LIMITED_API=0x03020000', '-Wall', '-Wextra', '-Wconversion', '-Wpointer-arith']
 
 # Workaround for what looks like a weird Python bug?
 if os.name != 'nt':
