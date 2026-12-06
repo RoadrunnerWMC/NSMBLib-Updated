@@ -192,7 +192,7 @@ static PyObject *nsmblib_decompress11LZS(PyObject *self, PyObject *args) {
 }
 
 
-void LZSearch(u8 *data, int offset, int length, int *ret1, int *ret2) {
+void LZSearch(const u8 *data, int offset, int length, int *ret1, int *ret2) {
     int windowsize, maxmatchamount;
     int start;
     int recordoffset, recordlen;
@@ -274,14 +274,14 @@ static PyObject *nsmblib_compress11LZS(PyObject *self, PyObject *args) {
 
     /* if it's too big, kill it */
     if (datalength > 0xffffffff) {
-        PySys_WriteStdout("Too big! %d\n", datalength);
+        PySys_WriteStdout("Too big! %zd\n", datalength);
         Py_INCREF(Py_None);
         return Py_None;
     }
 
     /* allocate a buffer to start with */
-    bufSize = datalength + 0x100;  // a bit extra to accomodate small inputs that don't compress well
-    buffer = (char*)PyMem_Malloc(bufSize);
+    bufSize = datalength + ((datalength + 7) / 8) + 8;
+    buffer = (u8*)PyMem_Malloc(bufSize);
     if (buffer == NULL)
         return PyErr_NoMemory();
 
