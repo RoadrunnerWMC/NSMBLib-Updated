@@ -12,8 +12,10 @@
 # extension modules.
 
 PLATFORMS = ['windows', 'macos', 'ubuntu']
+ARCHITECTURES = ['x86', 'x64', 'arm64']
 CPYTHON_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_BUILD_VERSION = (3,10)
+CPYTHON_BUILD_VERSION_WIN_ARM = (3,11)
 MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux2014_x86_64'
 
 
@@ -99,7 +101,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v6
+    - uses: actions/checkout@v5
     {only_on_not('ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
       uses: actions/setup-python@v7
@@ -211,11 +213,18 @@ jobs:
 # Make one build per platform (abi3),
 # and perform one test per platform / Python version combo
 yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
-for arch in ['x86', 'x64', 'arm64']:
-    for platform in PLATFORMS:
+for platform in PLATFORMS:
+    for arch in ARCHITECTURES:
         # Exclude certain combinations that GitHub doesn't provide
         if platform == 'macos' and arch != 'arm64':
             continue
+        elif arch == 'arm64' and platform == 'windows':
+            continue
+
+        if platform == 'windows' and arch == 'arm64':
+            build_version = CPYTHON_BUILD_VERSION_WIN_ARM
+        else:
+            build_version = CPYTHON_BUILD_VERSION
 
         yml.append(make_build_job(platform, arch, CPYTHON_BUILD_VERSION))
 
