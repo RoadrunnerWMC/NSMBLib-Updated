@@ -90,61 +90,9 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
     def only_on_not(platform_2, text, additional_condition=True):
         return text if (platform != platform_2 and additional_condition) else ''
 
-    if pyver < (3,0) and platform == 'ubuntu':
-        return f"""
-  build-ubuntu-{arch}-27:
-    runs-on: ubuntu-latest
-    steps:
-    - uses: actions/checkout@v7
-    - name: Set up Python 2.7
-      uses: actions/setup-python@v7
-      with:
-        python-version: 2.7
-        architecture: {'x64' if arch == 64 else 'x86'}
-    - name: Install dependencies
-      run: |
-        {py_cmd} -m pip install --upgrade pip
-        {py_cmd} -m pip install --upgrade setuptools wheel
-    - name: Build
-      run: |
-        {py_cmd} setup.py bdist_wheel
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: build-ubuntu-{arch}-27
-        path: dist
-        """
+    interpreter_tags = ' '.join(f'cp{a}{b}' for a, b in CPYTHON_TEST_VERSIONS)
 
-    elif pyver < (3,0):
-        return f"""
-  build-{platform}-{arch}-27:
-    runs-on: {platform}-latest
-    steps:
-    - uses: actions/checkout@v7
-    - uses: ilammy/msvc-dev-cmd@v1
-    - name: Set up Python 2.7
-      uses: actions/setup-python@v7
-      with:
-        python-version: 2.7
-        architecture: {'x64' if arch == 64 else 'x86'}
-    - name: Install dependencies
-      run: |
-        {py_cmd} -m pip install --upgrade pip
-        {py_cmd} -m pip install --upgrade setuptools wheel
-    - name: Build
-      run: |
-        {py_cmd} setup.py bdist_wheel
-    - name: Upload artifacts
-      uses: actions/upload-artifact@v7
-      with:
-        name: build-{platform}-{arch}-27
-        path: dist
-        """
-
-    else:
-        interpreter_tags = ' '.join(f'cp{a}{b}' for a, b in CPYTHON_TEST_VERSIONS if a > 2)
-
-        return f"""
+    return f"""
   build-{platform}-{arch}-abi3:
 
     runs-on: {platform}-latest
@@ -205,12 +153,10 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
     def only_on_not(platform_2, text):
         return only_if(platform != platform_2)
 
-    package_type = '27' if pyver < (3,0) else 'abi3'
-
     return f"""
   test-{platform}-{arch}-{pyver_str_none}:
 
-    needs: [build-{platform}-{arch}-{package_type}, sdist]
+    needs: [build-{platform}-{arch}-abi3, sdist]
     runs-on: {platform}-latest
     {only_if(platform == 'ubuntu' and pyver >= CPYTHON_BUILD_VERSION, f'container: {MANYLINUX_CONTAINER}')}
 
@@ -226,7 +172,7 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
     - name: Download build artifact
       uses: actions/download-artifact@v8
       with:
-        name: build-{platform}-{arch}-{package_type}
+        name: build-{platform}-{arch}-abi3
     - name: Download sdist artifact
       uses: actions/download-artifact@v8
       with:
