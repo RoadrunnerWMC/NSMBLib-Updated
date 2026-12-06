@@ -11,7 +11,7 @@
 # they generally *are* forward-compatible for relatively simple
 # extension modules.
 
-PLATFORMS = ['windows', 'macos', 'ubuntu']
+PLATFORMS = ['macos']#'windows', 'macos', 'ubuntu']
 ARCHITECTURES = ['x86', 'x64', 'arm64']
 CPYTHON_TEST_VERSIONS = [(3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_BUILD_VERSION = (3,10)
@@ -143,7 +143,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     - name: Build
       shell: bash
       run: |
-        {py_cmd} setup.py bdist_wheel
+        CFLAGS="-O1 -g -fsanitize=address -fno-omit-frame-pointer" LDFLAGS="-fsanitize=address" {py_cmd} setup.py bdist_wheel
     {only_on('ubuntu', f'''
     - name: Run auditwheel
       run: |
@@ -214,7 +214,9 @@ def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
     - name: Test wheel with pytest
       run: |
         cd tests
-        {py_cmd} -m pytest
+        clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
+        ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
+        DYLD_INSERT_LIBRARIES="$ASAN_LIB" DYLD_FORCE_FLAT_NAMESPACE=1 {py_cmd} -m pytest -vv
     - name: Uninstall wheel
       shell: bash
       run: {py_cmd} -m pip uninstall -y nsmblib
