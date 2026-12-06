@@ -94,10 +94,15 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
 
     interpreter_tags = ' '.join(f'cp{a}{b}' for a, b in CPYTHON_TEST_VERSIONS)
 
+    if platform == 'windows' and arch == 'arm64':
+        runs_on = 'windows-11-arm'
+    else:
+        runs_on = f'{platform}-latest'
+
     return f"""
   build-{platform}-{arch}-abi3:
 
-    runs-on: {platform}-latest{only_on('windows', '-arm', arch == 'arm64')}
+    runs-on: {runs_on}
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
