@@ -16,7 +16,7 @@ ARCHITECTURES = ['x86', 'x64', 'arm64']
 CPYTHON_TEST_VERSIONS = [(3,5), (3,6), (3,7), (3,8), (3,9), (3,10), (3,11), (3,12), (3,13), (3,14), (3,15)]
 CPYTHON_BUILD_VERSION = (3,10)
 CPYTHON_BUILD_VERSION_WIN_ARM = (3,11)
-MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux2014_x86_64'
+MANYLINUX_CONTAINER = 'quay.io/pypa/manylinux_2_28_x86_64'
 
 
 def strings_for(platform: str, pyver: tuple) -> (str, str, str):
@@ -101,7 +101,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
     {only_on_not('ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
       uses: actions/setup-python@v7
