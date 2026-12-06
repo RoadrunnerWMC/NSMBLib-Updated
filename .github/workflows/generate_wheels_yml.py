@@ -78,7 +78,7 @@ def make_sdist_job(pyver: tuple) -> str:
     """
 
 
-def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
+def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     """
     Make a build job for the specified platform and Python version
     """
@@ -99,13 +99,13 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v7
+    - uses: actions/checkout@v6
     {only_on_not('ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
       uses: actions/setup-python@v7
       with:
         python-version: "{pyver_str_dot}"
-        architecture: {'x64' if arch == 64 else 'x86'}
+        architecture: {arch}
     ''')}
     - name: Install dependencies
       run: |
@@ -137,7 +137,7 @@ def make_build_job(platform: str, arch: int, pyver: tuple) -> str:
         """
 
 
-def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
+def make_test_job(platform: str, arch: str, pyver: tuple) -> str:
     """
     Make a test job for the specified platform and Python version
     (tests both the built wheel and the sdist)
@@ -149,9 +149,6 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
 
     def only_on(platform_2, text):
         return only_if(platform == platform_2)
-
-    def only_on_not(platform_2, text):
-        return only_if(platform != platform_2)
 
     return f"""
   test-{platform}-{arch}-{pyver_str_none}:
@@ -167,7 +164,7 @@ def make_test_job(platform: str, arch: int, pyver: tuple) -> str:
       uses: actions/setup-python@v7
       with:
         python-version: "{pyver_str_dot}"
-        architecture: {'x64' if arch == 64 else 'x86'}
+        architecture: {arch}
     ''')}
     - name: Download build artifact
       uses: actions/download-artifact@v8
@@ -214,10 +211,10 @@ jobs:
 # Make one build per platform (abi3),
 # and perform one test per platform / Python version combo
 yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
-for arch in [32, 64]:
+for arch in ['x86', 'x64', 'arm64']:
     for platform in PLATFORMS:
-        if arch == 32 and platform == 'macos':
-            # GHA actions/setup-python doesn't provide 32-bit Python builds for macOS
+        # Exclude certain combinations that GitHub doesn't provide
+        if platform == 'macos' and arch != 'arm64':
             continue
 
         yml.append(make_build_job(platform, arch, CPYTHON_BUILD_VERSION))
