@@ -255,13 +255,13 @@ static PyObject *nsmblib_compress11LZS(PyObject *self, PyObject *args) {
      */
 
     const u8 *data;
-    int datalength;
+    Py_ssize_t datalength;
 
     u8 *src_ptr, *end_src_ptr;
     u8 *dest_ptr, *end_dest_ptr;
 
     u8 *buffer;
-    int bufSize;
+    Py_ssize_t bufSize;
 
     int i;
     int ret1, ret2;

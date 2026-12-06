@@ -218,8 +218,6 @@ for platform in PLATFORMS:
         # Exclude certain combinations that GitHub doesn't provide
         if platform == 'macos' and arch != 'arm64':
             continue
-        elif arch == 'arm64' and platform == 'windows':
-            continue
 
         if platform == 'windows' and arch == 'arm64':
             build_version = CPYTHON_BUILD_VERSION_WIN_ARM
