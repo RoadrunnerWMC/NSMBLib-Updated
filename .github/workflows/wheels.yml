@@ -30,9 +30,7 @@ jobs:
   build-windows-x86-abi3:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
@@ -499,9 +497,7 @@ jobs:
   build-windows-x64-abi3:
     runs-on: windows-latest
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
@@ -968,9 +964,7 @@ jobs:
   build-macos-arm64-abi3:
     runs-on: macos-latest
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Set up Python 3.10
       uses: actions/setup-python@v7
       with:
@@ -1438,9 +1432,7 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Install dependencies
       run: |
         /opt/python/cp310-cp310/bin/python -m pip install --upgrade pip
@@ -1886,9 +1878,7 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Install dependencies
       run: |
         /opt/python/cp310-cp310/bin/python -m pip install --upgrade pip
@@ -2334,9 +2324,7 @@ jobs:
     runs-on: ubuntu-latest
     container: quay.io/pypa/manylinux2014_x86_64
     steps:
-    - uses: actions/checkout@v7
-      with:
-        node-version: 23
+    - uses: actions/checkout@v4
     - name: Install dependencies
       run: |
         /opt/python/cp310-cp310/bin/python -m pip install --upgrade pip
