@@ -3,7 +3,9 @@ import sys
 
 from setuptools import setup, Extension
 
-extra_compile_args = ['-DPy_LIMITED_API=0x03020000', '-Wall']
+# Using 3.3 here due to
+# https://github.com/python/cpython/issues/71686#issuecomment-1307035208
+extra_compile_args = ['-DPy_LIMITED_API=0x03030000', '-Wall']
 
 if os.name != 'nt':
     extra_compile_args.extend([
