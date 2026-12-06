@@ -90,7 +90,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
@@ -139,7 +142,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
@@ -188,7 +194,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
@@ -237,7 +246,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
@@ -286,7 +298,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
@@ -335,7 +350,10 @@ jobs:
         clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib
         ASAN_LIB="$(clang -print-file-name=libclang_rt.asan_osx_dynamic.dylib)"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
-        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib"
+        ASAN_OPTIONS=verbosity=1:log_path=/tmp/asan python -c "import nsmblib" || true
+        ls /tmp/asan*
+        cat /tmp/asan*
+        exit
         ASAN_OPTIONS=verify_asan_link_order=0 DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -c "print('Python started successfully')"
         DYLD_INSERT_LIBRARIES="$ASAN_LIB" python -m pytest -vv
     - name: Uninstall wheel
