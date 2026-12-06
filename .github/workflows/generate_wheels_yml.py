@@ -246,6 +246,12 @@ for platform in PLATFORMS:
         if platform in {'ubuntu', 'macos'} and arch == 'x86':
             continue
 
+        # We *can* make x86_64 macOS builds, but -- at least currently
+        # -- the arm64 ones are already automatically universal2, so
+        # there's actually no point
+        if platform == 'macos' and arch == 'x64':
+            continue
+
         # GitHub doesn't provide Python 3.10 arm64 Windows builds, so we
         # need 3.11 here
         if platform == 'windows' and arch == 'arm64':
