@@ -216,6 +216,10 @@ jobs:
 yml.append(make_sdist_job(CPYTHON_BUILD_VERSION))
 for arch in [32, 64]:
     for platform in PLATFORMS:
+        if arch == 32 and platform == 'macos':
+            # GHA actions/setup-python doesn't provide 32-bit Python builds for macOS
+            continue
+
         yml.append(make_build_job(platform, arch, CPYTHON_BUILD_VERSION))
 
         for pyver in CPYTHON_TEST_VERSIONS:
