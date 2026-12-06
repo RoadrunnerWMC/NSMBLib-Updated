@@ -101,7 +101,7 @@ def make_build_job(platform: str, arch: str, pyver: tuple) -> str:
     {only_on('ubuntu', f'container: {MANYLINUX_CONTAINER}')}
 
     steps:
-    - uses: actions/checkout@v5
+    - uses: actions/checkout@v4
     {only_on_not('ubuntu', f'''
     - name: Set up Python {pyver_str_dot}
       uses: actions/setup-python@v7
